@@ -5,7 +5,10 @@ package com.example.empolyee_management_system.service;
 	import java.util.Optional;
 
 	import com.example.empolyee_management_system.entity.User;
-	import org.springframework.stereotype.Service;
+import com.example.empolyee_management_system.exception.InvalidOtpException;
+import com.example.empolyee_management_system.exception.UserNotFoundException;
+
+import org.springframework.stereotype.Service;
 
 	import com.example.empolyee_management_system.dto.VerifyOtpRequest;
 	import com.example.empolyee_management_system.repository.UserRepository;
@@ -23,7 +26,7 @@ package com.example.empolyee_management_system.service;
 			if(optional.isPresent()) {
 				User user = optional.get();//database object
 				if (user.getOtp().equals(verifyOtpRequest.getOtp())){
-					return "invalid otp";
+					throw new InvalidOtpException ("invalid otp");
 				}
 				if (LocalDateTime.now().isAfter(user.getOtpExpiryTime())) {
 					return "otp got expired";
@@ -36,7 +39,7 @@ package com.example.empolyee_management_system.service;
 					}
 			}
 			else {
-				return "user not found with email" + verifyOtpRequest.getEmail();
+				throw new UserNotFoundException("user not found with email");
 				
 			}
 		}
